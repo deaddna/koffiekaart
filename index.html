@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#634632">
+<meta name="description" content="Jouw persoonlijke koffiezaakjesbeoordelaar.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Koffiekaart</title>
+<style>
+:root{--mokka:#634632;--mokka2:#80634d;--cream:#f4e9dd;--cream2:#ead9c9;--white:#fff;--ink:#634632;--muted:#e4d2c1;--shadow:0 8px 26px #2b1c1425}
+*{box-sizing:border-box}html{background:var(--mokka)}body{margin:0;background:var(--mokka);color:white;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{width:min(100%,720px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}
+h1{font-size:clamp(28px,7vw,38px);line-height:1;margin:0;font-weight:800;letter-spacing:-1.5px}
+.sub{color:var(--cream2);font-size:13px;margin-top:7px}
+.count{border:1px solid #ffffff55;border-radius:99px;padding:7px 12px;color:var(--cream2);font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{aspect-ratio:1/1;border:0;border-radius:17px;background:var(--cream);color:var(--mokka);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;min-width:0;overflow:hidden}
+.tile-name{font-weight:850;font-size:clamp(28px,8.2vw,58px);line-height:.98;letter-spacing:-1.8px;overflow-wrap:anywhere;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile-score{font-size:clamp(17px,4.2vw,25px);font-weight:650;margin-top:12px;line-height:1}
+.add-tile{font-size:clamp(88px,24vw,150px);font-weight:300;line-height:.8}
+.empty{grid-column:1/-1;color:var(--cream2);text-align:center;padding:22px 10px 12px;font-size:15px}
+.screen-title{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.back{border:1px solid #ffffff66;background:transparent;color:white;border-radius:12px;padding:9px 13px;font-weight:650}
+h2{font-size:23px;margin:0;line-height:1.15}
+.panel{background:var(--mokka2);border-radius:17px;padding:16px;margin-bottom:13px}
+.panel h3{margin:0 0 13px;font-size:17px}
+.field{display:block;margin:0 0 13px}
+.field:last-child{margin-bottom:0}
+.field label,.price-label{display:block;font-size:13px;font-weight:700;color:var(--cream2);margin-bottom:6px}
+input[type=text],textarea{width:100%;border:0;border-radius:10px;padding:13px 12px;background:var(--cream);color:var(--ink);outline:2px solid transparent}
+input:focus,textarea:focus{outline-color:#fff}
+textarea{min-height:90px;resize:vertical}
+.range-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 4px}
+.range-row label{font-weight:650;font-size:15px}
+.range-val{font-size:23px;font-weight:800;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cream);margin:7px 0 4px}
+.range-ends{display:flex;justify-content:space-between;color:var(--cream2);font-size:11px}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.price-card{background:var(--cream);color:var(--ink);border-radius:12px;padding:11px}
+.price-card.active{outline:3px solid white}
+.price-card button{border:0;background:transparent;color:inherit;width:100%;text-align:left;padding:0}
+.price-card strong{display:block;font-size:13px}
+.price-value{font-size:25px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.key{border:0;border-radius:11px;background:var(--cream);color:var(--mokka);font-size:23px;font-weight:750;padding:12px 4px;min-height:52px}
+.key:active,.tile:active{transform:scale(.98)}
+.actions{position:sticky;bottom:0;padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#63463200,#634632 22%)}
+.save{width:100%;border:0;border-radius:13px;background:var(--cream);color:var(--mokka);font-size:19px;font-weight:850;padding:17px;box-shadow:var(--shadow)}
+.secondary{background:transparent;color:white;border:1px solid #ffffff66;border-radius:11px;padding:10px 13px}
+.detail-value{color:white;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail-line{padding:9px 0;border-bottom:1px solid #ffffff25}
+.detail-line:last-child{border:0}
+.detail-label{color:var(--cream2);font-size:12px;margin-bottom:3px}
+.detail-score{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.detail-score b{font-variant-numeric:tabular-nums}
+.detail-actions{display:flex;gap:8px;margin:14px 0}
+.detail-actions button{flex:1}
+.small-note{font-size:12px;color:var(--cream2);line-height:1.45}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f4e9dd;color:#634632;padding:11px 17px;border-radius:99px;font-weight:700;box-shadow:var(--shadow);z-index:5}
+@media(min-width:560px){.app{padding-left:22px;padding-right:22px}.tile-name{font-size:clamp(42px,6vw,66px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>Koffiekaart</h1><div class="sub">Jouw persoonlijke koffiezaakjesgids</div></div>
+ <div class="count" id="count">0 zaken</div>
+</header>
+<main id="overview">
+ <div class="grid" id="tiles"></div>
+ <p class="small-note" style="margin-top:16px">Je beoordelingen worden automatisch op dit apparaat bewaard.</p>
+</main>
+<main id="editor" class="hidden">
+ <div class="screen-title"><button class="back" id="back">← Terug</button><h2 id="editorHeading">Nieuwe koffiezaak</h2></div>
+ <form id="shopForm">
+  <section class="panel">
+   <h3>Gegevens</h3>
+   <div class="field"><label for="officialName">Naam koffiezaak</label><input id="officialName" type="text" placeholder="Bijv. Anne & Max" required></div>
+   <div class="field"><label for="tileName">Naam op tegel</label><input id="tileName" type="text" placeholder="Bijv. A&M" required></div>
+   <div class="field"><label for="size">Grootte zaak</label><input id="size" type="text" placeholder="Bijv. klein, 15 tafels"></div>
+   <div class="field"><label for="comfort">Zitcomfort</label><textarea id="comfort" placeholder="Bijv. harde houten stoelen"></textarea></div>
+   <div class="field"><label for="noise">Geluidsniveau</label><textarea id="noise" placeholder="Bijv. druk, veel geroezemoes"></textarea></div>
+   <div class="field"><label for="notes">Opmerkingen</label><textarea id="notes" placeholder="Overige indrukken..."></textarea></div>
+  </section>
+  <section class="panel">
+   <h3>Beoordeling</h3>
+   <div id="ranges"></div>
+  </section>
+  <section class="panel">
+   <h3>Prijzen</h3>
+   <div class="price-grid">
+    <div class="price-card active" id="coffeeCard"><button type="button" data-price="coffee"><strong>Koffie (€)</strong><div class="price-value" id="coffeeDisplay">€ 0,00</div></button></div>
+    <div class="price-card" id="cakeCard"><button type="button" data-price="cake"><strong>Gebak (€)</strong><div class="price-value" id="cakeDisplay">€ 0,00</div></button></div>
+   </div>
+   <div class="small-note" style="margin-top:8px">Kies koffie of gebak en voer het bedrag in met de toetsen.</div>
+   <div class="keypad" id="keypad">
+    <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button>
+    <button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button>
+    <button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button>
+    <button class="key" type="button" data-key="clear">C</button><button class="key" type="button" data-key="0">0</button><button class="key" type="button" data-key="back">⌫</button>
+   </div>
+  </section>
+  <div class="actions"><button class="save" type="submit">Opslaan</button></div>
+ </form>
+</main>
+<main id="detail" class="hidden">
+ <div class="screen-title"><button class="back" id="detailBack">← Terug</button><h2 id="detailHeading"></h2></div>
+ <div id="detailContent"></div>
+ <div class="detail-actions"><button class="secondary" id="editBtn">Wijzigen</button><button class="secondary" id="deleteBtn">Verwijderen</button></div>
+</main>
+<footer class="small-note" style="margin-top:18px;text-align:center">Koffiekaart · persoonlijke beoordelingen</footer>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+const KEYS=['Temperatuur koffie','Grootte koffie','Smaak koffie','Sfeer','Smaak gebak','Grootte gebak','Service'];
+const $=id=>document.getElementById(id);
+let shops=[],editingId=null,viewingId=null,activePrice='coffee',priceDigits={coffee:'0',cake:'0'};
+const storeKey='koffiekaart-data-v1';
+function load(){try{shops=JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{shops=[]}}
+function persist(){localStorage.setItem(storeKey,JSON.stringify(shops))}
+function average(s){return (s.scores.reduce((a,b)=>a+Number(b),0)/7).toFixed(1).replace('.',',')}
+function show(which){['overview','editor','detail'].forEach(x=>$(x).classList.toggle('hidden',x!==which));window.scrollTo(0,0)}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),1800)}
+function renderTiles(){
+ $('count').textContent=`${shops.length} ${shops.length===1?'zaak':'zaken'}`;
+ const sorted=[...shops].sort((a,b)=>Number(average(b).replace(',','.'))-Number(average(a).replace(',','.')));
+ $('tiles').innerHTML='';
+ if(!sorted.length){const p=document.createElement('div');p.className='empty';p.textContent='Nog geen koffiezaken. Tik op de plus om je eerste beoordeling toe te voegen.';$('tiles').append(p)}
+ sorted.forEach(s=>{const b=document.createElement('button');b.className='tile';b.type='button';const n=document.createElement('div');n.className='tile-name';n.textContent=s.tileName||s.officialName;const score=document.createElement('div');score.className='tile-score';score.textContent=average(s);b.append(n,score);b.addEventListener('click',()=>openDetail(s.id));$('tiles').append(b)});
+ const add=document.createElement('button');add.className='tile';add.type='button';add.setAttribute('aria-label','Nieuwe koffiezaak toevoegen');const plus=document.createElement('div');plus.className='add-tile';plus.textContent='+';add.append(plus);add.addEventListener('click',()=>openEditor());$('tiles').append(add);
+}
+function makeRanges(scores){$('ranges').innerHTML='';KEYS.forEach((k,i)=>{const wrap=document.createElement('div');wrap.innerHTML=`<div class="range-row"><label for="score${i}">${k}</label><output class="range-val" id="out${i}">${scores[i]}</output></div><input id="score${i}" type="range" min="0" max="10" step="1" value="${scores[i]}"><div class="range-ends"><span>0</span><span>10</span></div>`;$('ranges').append(wrap);wrap.querySelector('input').addEventListener('input',e=>{$('out'+i).textContent=e.target.value})})}
+function formatPrice(d){let n=parseInt(d||'0',10);return '€ '+(n/100).toFixed(2).replace('.',',')}
+function updatePriceUI(){ $('coffeeDisplay').textContent=formatPrice(priceDigits.coffee);$('cakeDisplay').textContent=formatPrice(priceDigits.cake);$('coffeeCard').classList.toggle('active',activePrice==='coffee');$('cakeCard').classList.toggle('active',activePrice==='cake')}
+function openEditor(id=null){
+ editingId=id;const s=id?shops.find(x=>x.id===id):null;
+ $('editorHeading').textContent=s?'Beoordeling wijzigen':'Nieuwe koffiezaak';
+ $('officialName').value=s?.officialName||'';$('tileName').value=s?.tileName||'';$('size').value=s?.size||'';$('comfort').value=s?.comfort||'';$('noise').value=s?.noise||'';$('notes').value=s?.notes||'';
+ makeRanges(s?.scores||[5,5,5,5,5,5,5]);
+ priceDigits={coffee:s?.coffeeCents??'0',cake:s?.cakeCents??'0'};activePrice='coffee';updatePriceUI();show('editor');
+}
+function openDetail(id){
+ viewingId=id;const s=shops.find(x=>x.id===id);if(!s)return;
+ $('detailHeading').textContent=s.tileName||s.officialName;
+ const fields=[['Naam koffiezaak',s.officialName],['Grootte zaak',s.size],['Zitcomfort',s.comfort],['Geluidsniveau',s.noise],['Opmerkingen',s.notes],['Koffieprijs',formatPrice(s.coffeeCents)],['Gebakprijs',formatPrice(s.cakeCents)]];
+ $('detailContent').innerHTML='';
+ const panel=document.createElement('section');panel.className='panel';
+ const avg=document.createElement('h3');avg.textContent='Gemiddelde beoordeling: '+average(s);panel.append(avg);
+ s.scores.forEach((v,i)=>{const row=document.createElement('div');row.className='detail-score';const l=document.createElement('span');l.textContent=KEYS[i];const val=document.createElement('b');val.textContent=v+'/10';row.append(l,val);panel.append(row)});
+ fields.forEach(([label,value])=>{const row=document.createElement('div');row.className='detail-line';const l=document.createElement('div');l.className='detail-label';l.textContent=label;const v=document.createElement('div');v.className='detail-value';v.textContent=value||'—';row.append(l,v);panel.append(row)});
+ $('detailContent').append(panel);show('detail');
+}
+$('back').onclick=()=>{show('overview');renderTiles()};
+$('detailBack').onclick=()=>{show('overview');renderTiles()};
+$('editBtn').onclick=()=>openEditor(viewingId);
+$('deleteBtn').onclick=()=>{if(confirm('Weet je zeker dat je deze koffiezaak wilt verwijderen?')){shops=shops.filter(s=>s.id!==viewingId);persist();renderTiles();show('overview');toast('Koffiezaak verwijderd')}};
+$('shopForm').addEventListener('submit',e=>{
+ e.preventDefault();const officialName=$('officialName').value.trim(),tileName=$('tileName').value.trim();if(!officialName||!tileName){toast('Vul beide namen in');return}
+ const record={id:editingId||('s'+Date.now()),officialName,tileName,size:$('size').value.trim(),comfort:$('comfort').value.trim(),noise:$('noise').value.trim(),notes:$('notes').value.trim(),scores:KEYS.map((_,i)=>Number($('score'+i).value)),coffeeCents:priceDigits.coffee,cakeCents:priceDigits.cake};
+ if(editingId){shops=shops.map(s=>s.id===editingId?record:s)}else shops.push(record);
+ persist();renderTiles();show('overview');toast('Beoordeling opgeslagen');
+});
+document.querySelectorAll('[data-price]').forEach(b=>b.onclick=()=>{activePrice=b.dataset.price;updatePriceUI()});
+$('keypad').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(!b)return;let v=priceDigits[activePrice];if(b.dataset.key==='clear')v='0';else if(b.dataset.key==='back')v=v.length>1?v.slice(0,-1):'0';else v=(v==='0'?b.dataset.key:v+b.dataset.key).slice(-6);priceDigits[activePrice]=v;updatePriceUI()});
+load();renderTiles();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
